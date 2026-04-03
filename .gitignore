@@ -22,3 +22,8 @@ dev/
 # Results file
 results.tsv
 .a0proj/
+
+node_modules
+.env
+.next
+target/
