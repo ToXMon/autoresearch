@@ -33,7 +33,7 @@ COPY . .
 # Mark the copy as a safe Git directory and switch to a feature branch so
 # agent_loop.py's main/master guard is happy.
 RUN git config --global --add safe.directory "$APP_HOME" && \
-    git checkout -b autoresearch/deploy
+    git checkout -B autoresearch/deploy
 
 WORKDIR $APP_HOME/domains/crypto
 

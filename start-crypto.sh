@@ -22,7 +22,7 @@ cd "$APP_HOME"
 current_branch=$(git rev-parse --abbrev-ref HEAD)
 if [[ "$current_branch" == "main" || "$current_branch" == "master" ]]; then
     echo "Switching from $current_branch to a feature branch for safety."
-    git checkout -b autoresearch/deploy
+    git checkout -B autoresearch/deploy
 fi
 
 # Start the monitor server so the deployment has a globally exposed service.
