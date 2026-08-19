@@ -30,8 +30,3 @@ data/
 
 # Skill suggestions (not part of the app image)
 .agents/
-
-# Large images not needed by the crypto harness
-*.png
-*.jpg
-*.jpeg
