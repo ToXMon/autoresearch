@@ -1,0 +1,37 @@
+# Python artifacts
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments and caches
+.venv
+worktrees/
+
+# Agent/runtime files
+CLAUDE.md
+AGENTS.md
+.a0proj/
+results.tsv
+*.log
+
+# Development artifacts
+dev/
+node_modules
+.env*
+!.env.example
+.next
+target/
+
+# Runtime data directories
+data/
+
+# Skill suggestions (not part of the app image)
+.agents/
+
+# Large images not needed by the crypto harness
+*.png
+*.jpg
+*.jpeg

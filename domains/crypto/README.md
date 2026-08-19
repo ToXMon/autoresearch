@@ -70,13 +70,52 @@ See `program.md` for the full instructions given to the agent.
 - Any strategy that looks good on historical data can still lose money in live markets.
 - Memecoins are especially volatile and illiquid. Always paper-trade before risking capital.
 
-## How this fits with Akash
+## Deploy on Akash
 
-This CPU-only backtest can run locally or inside an Akash container. To deploy on Akash:
+This CPU-only backtest can run locally or on Akash for long, unattended loops. The repo has dedicated crypto deployment files in the project root.
 
-1. Replace the GPU request in the root `deploy.yaml` with a CPU-only profile.
-2. Change the entrypoint to run `python /app/autoresearch/domains/crypto/agent_loop.py`.
-3. Pass `LLM_API_KEY`, `LLM_PROVIDER`, and `MODEL_NAME` as environment variables.
-4. Mount `/data` as persistent storage so `results.tsv` and cached prices survive restarts.
+### 1. Build and push the crypto image
 
-For fast iteration, run it in Devin or on your laptop first. Akash is useful once you want the agent looping overnight unattended.
+You need a published Docker image before Akash can run it. The example uses GitHub Container Registry (`ghcr.io/toxmon/autoresearch-crypto`).
+
+```bash
+# From the repo root
+docker login ghcr.io -u YOUR_GITHUB_USERNAME -p YOUR_GITHUB_TOKEN
+docker build -f Dockerfile.crypto -t ghcr.io/toxmon/autoresearch-crypto:latest .
+docker push ghcr.io/toxmon/autoresearch-crypto:latest
+```
+
+### 2. Deploy with Akash Console
+
+1. Open [Akash Console](https://console.akash.network/) and connect your wallet.
+2. Choose **"Deploy"** → **"Build from SDL"** and paste the contents of `deploy-crypto.yaml`.
+3. Replace the `image:` value with your pushed image reference.
+4. Fill in `LLM_API_KEY` in the environment-variable form. Never paste a key into the YAML file.
+5. Choose a provider and accept a bid.
+6. Once a lease is active, the container exposes an HTTP service on port `8080` served by the generic monitor. You can use it to confirm the deployment is healthy and to browse `/data`.
+
+### 3. Monitor the agent
+
+- **Logs**: Akash Console → deployment → logs. Look for `proposed strategy`, `metrics`, `kept`, and `reverted`.
+- **Results**: The agent writes `results.tsv` and cached prices to `/data`. You can download them through the Console shell or the monitor service.
+- **Port 8080**: Serves `/health`, `/data`, `/output`, and `/logs` from the persistent volume.
+
+### 4. Stop and extract
+
+- Stop the deployment in Akash Console when `MAX_ITERS` is reached or when you are happy with the results.
+- Copy `strategy.py` out of the container (Console shell or `docker cp`) before the lease closes, because only `/data` is on persistent storage. If you want the final code to live on `/data` automatically, set `DATA_DIR=/data` and the agent will already write `results.tsv` there.
+
+### Required environment variables
+
+| Variable | Purpose | Example |
+|----------|---------|---------|
+| `LLM_API_KEY` | Provider API key | `sk-ant-api03-...` or `sk-...` |
+| `LLM_PROVIDER` | `anthropic` or `openai` | `anthropic` |
+| `MODEL_NAME` | Model to use | `claude-3-7-sonnet-20250219` or `gpt-4` |
+| `COIN_ID` | CoinGecko coin id | `bitcoin` |
+| `DAYS` | Backtest history length | `180` |
+| `MAX_ITERS` | Number of experiments | `100` |
+| `FEE` | Trading cost per trade | `0.001` |
+| `SLIPPAGE` | Slippage per trade | `0.001` |
+
+For fast iteration, run the harness locally first. Akash is most useful once you want the agent looping overnight or for hundreds of iterations.
